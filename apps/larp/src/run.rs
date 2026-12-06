@@ -187,7 +187,11 @@ pub fn run(
     larp_hle::settings::load(larp_hle::runtime::title().settings_file());
     if let Some(res) = larp_hle::settings::requested_resolution() {
         let series_s = matches!(console, Console::SeriesS);
-        if matches!(res, (3440, 1440) | (5120, 1440)) {
+        // Any output wider than 16:9 takes the native ultrawide profile: it is not
+        // tied to a size (it writes the requested width and height into the title's
+        // SDR mode and sizes the UI pool from the layout), so 2560x1080, 3440x1440
+        // and 5120x1440 all go this way. 16:9 and narrower keep the pool patch only.
+        if u64::from(res.0) * 9 > u64::from(res.1) * 16 {
             let legacy = if std::env::var("LARP_EXPERIMENTAL_VIRTUAL_HUD").as_deref() == Ok("1") {
                 anyhow::ensure!(!series_s, "experimental virtual HUD requires Series X");
                 let size = larp_hle::modules::d3d12x::selected_virtual_size(res)
