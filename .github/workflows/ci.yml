@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, amd-test, linux-test]
+    branches: [main, amd-test, linux-test, feature/native-2560x1080]
   pull_request:
     branches: [main, amd-test, linux-test]
 
@@ -78,11 +78,11 @@ jobs:
       - name: Build release binary
         run: cargo build --release -p larp
 
-      - name: Upload PR test binary (7-day artifact)
-        if: github.event_name == 'pull_request'
+      - name: Upload 2560x1080 test binary (14-day artifact)
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/native-2560x1080'
         uses: actions/upload-artifact@v4
         with:
-          name: larp-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          name: larp-2560x1080-test-${{ github.sha }}
           path: target/release/larp.exe
-          retention-days: 7
+          retention-days: 14
           if-no-files-found: error
