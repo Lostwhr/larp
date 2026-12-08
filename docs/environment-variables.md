@@ -46,7 +46,7 @@ The bundled `series-s.cmd` / `series-x.cmd` launchers clear inherited `LARP_*` v
 ### Display, HDR, Upscaling & Frame Generation
 | Variable | Values | Default | Description |
 |---|---|---|---|
-| `LARP_RESOLUTION` | `<WxH>`, `4k`/`2160p`, `1440p`, `1080p`, `936p`, `720p` | title default | Selects the output size at startup (`3840x2160`, `2560x1440`, `1920x1080`, `1664x936`, `1280x720`; lowers Series X VRAM usage below 4K while auto-patching the UI pool). On retail build 1.0.2.1, `3440x1440` and `5120x1440` enable native ultrawide output. `LARP_NATIVE_OUTPUT` and `LARP_NATIVE_SIZE` take precedence, in that order. |
+| `LARP_RESOLUTION` | `<WxH>`, `4k`/`2160p`, `1440p`, `1080p`, `936p`, `720p` | title default | Selects the output size at startup (`3840x2160`, `2560x1440`, `1920x1080`, `1664x936`, `1280x720`; lowers Series X VRAM usage below 4K while auto-patching the UI pool). On retail build 1.0.2.1, `3440x1440`, `5120x1440` and (in builds carrying the `2560x1080` size) `2560x1080` enable native ultrawide output. `LARP_NATIVE_OUTPUT` and `LARP_NATIVE_SIZE` take precedence, in that order. |
 | `LARP_DISPLAY_MODE` | `windowed`, `borderless` (`fullscreen`/`exclusive`/`borderless-fullscreen` also accepted, all as borderless) | `windowed` | Enters borderless — a frameless window covering its monitor — at startup. `fullscreen` is not a separate exclusive mode: it posts the same borderless switch as `borderless`. |
 | `LARP_FRAME_RATE` | `30`, `40`, `60`, or `<1..1000>` | unset (title's own) | Frame-rate cap the title aims for (the frame interval it asks for and the least step of its game clock). Wins over `settings.ini`. |
 | `LARP_NO_TEARING` | `1`, `on`, `true` | unset (off) | Disables `DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING` and `DXGI_PRESENT_ALLOW_TEARING` even when the OS/driver supports them. Use when focused borderless/direct-flip presentation shows a tear band; leave unset when relying on VRR. Does not change the frame-rate cap. |
@@ -93,6 +93,30 @@ The bundled `series-s.cmd` / `series-x.cmd` launchers clear inherited `LARP_*` v
 | `LARP_FIRST_PERSON` | `0`, `1` | `0` | The title's own first-person view (also the `F10` `first_person` row and `F7` in game). Game build 1.0.2.1 only. |
 | `LARP_PERF_OVERLAY` | `mini` or `small` (small panel); `1`, `medium` or any other value (medium panel); `0`, `off` or blank (no panel) | off | Shows the performance panel (frame rate/time and the layer's counters) from the start; `F9` toggles it in game. Case and surrounding spaces are ignored. Set, it fixes the `F10` menu's start panel row. |
 | `LARP_STRETCH` | `0`, `1` | `0` (off) | `1` stretches the picture to the window instead of keeping its aspect with black letter/pillar-box bars on non-16:9 windows. |
+
+#### Output sizes this build accepts
+
+`options.ini`'s `resolution`, the CLI `--resolution` and `LARP_RESOLUTION` all take this table.
+
+| Size | Aspect | What the layer does | Notes |
+|---|---|---|---|
+| `3840x2160` | 16:9 | nothing, the title's own | the size the title's settings hold (`4k`, `2160p`) |
+| `2560x1440` | 16:9 | UI pool patch only | `1440p` |
+| `1920x1080` | 16:9 | UI pool patch only | `1080p` |
+| `1664x936` | 16:9 | UI pool patch only | `936p` |
+| `1280x720` | 16:9 | UI pool patch only | `720p` |
+| `2560x1080` | 21:9 | **native ultrawide output** | added by `feature/native-2560x1080-latest`; 2.37:1 |
+| `3440x1440` | 21:9 | **native ultrawide output** | 2.39:1 |
+| `5120x1440` | 32:9 | **native ultrawide output** | 3.56:1 |
+
+The test is the ratio, not the size: `width * 9 > height * 16` takes the native ultrawide profile
+(the requested width and height are written into the title's SDR mode, and the UI pool is sized from
+the layout); 16:9 and narrower keep the UI pool patch only. On the native profile the picture is
+widened and the title's 16:9 UI layout is kept, so HUD elements stretch — set
+`LARP_EXPERIMENTAL_VIRTUAL_HUD=1` to have the layer report a 3840x2160 canvas instead.
+
+The title's own in-game resolution list (the `F10` menu) still offers 16:9 sizes only, so the output
+size has to be set here, not in the game's menu.
 
 ### Mods, AMD Workarounds, Performance & Diagnostics
 | Variable | Values | Default | Description |
