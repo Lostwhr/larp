@@ -337,7 +337,7 @@ pub fn run(
 }
 
 fn uses_native_ultrawide(size: (u32, u32)) -> bool {
-    matches!(size, (3440, 1440) | (3840, 1200) | (5120, 1440))
+    matches!(size, (3440, 1440) | (3840, 1200) | (5120, 1440) | (2560, 1080))
 }
 
 #[cfg(test)]
@@ -351,6 +351,7 @@ fn native_ultrawide_modes_are_explicit_startup_choices() {
         ("3840x1200", (3840, 1200)),
         ("3440x1440", (3440, 1440)),
         ("5120x1440", (5120, 1440)),
+        ("2560x1080", (2560, 1080)),
     ] {
         let choice = setting.choices.iter().find(|c| c.text == label);
         assert_eq!(choice.map(|c| size_of(c.value)), Some(size), "{label}");
